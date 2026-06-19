@@ -1,0 +1,15 @@
+# Conda environment for SafePBDS. Linux (Ubuntu 22.04) is the primary target;
+# the same recipe works on macOS with minor edits to native dependencies.
+#
+# Create with:
+#   conda env create -f environment.yml
+#   conda activate safepbds
+#   pip install -e .
+name: safepbds
+channels:
+  - conda-forge
+dependencies:
+  - python=3.10
+  - pip
+  - pip:
+      - -r requirements.txt

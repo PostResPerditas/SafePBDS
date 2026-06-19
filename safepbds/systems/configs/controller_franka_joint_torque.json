@@ -1,0 +1,10 @@
+{
+    "type": "JOINT_TORQUE",
+    "input_max": 100.0,
+    "input_min": -100.0,
+    "output_max": 100.0,
+    "output_min": -100.0,
+    "torque_limits": null,
+    "interpolation": null,
+    "ramp_ratio": 0.2
+}

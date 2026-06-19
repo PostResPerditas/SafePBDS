@@ -1,0 +1,233 @@
+{
+    "object": {
+        "body_name": "",
+        "pos": "",
+        "quat": ""
+    },
+    "hand": {
+        "type": "allegro",
+        "pos": "",
+        "quat": "",
+        "finger_qpos": [
+            0.542,
+            0.331,
+            0.348,
+            0.848,
+            -0.035,
+            0.071,
+            0.328,
+            0.680,
+            -0.445,
+            0.388,
+            0.463,
+            0.707,
+            1.010,
+            -0.2,
+            0.433,
+            1.061
+        ],
+        "impedance_control_pd_gain": {
+            "normal": [
+                40.0,
+                20.0
+            ],
+            "tangential": [
+                10.0,
+                1.0
+            ]
+        },
+        "hand_joint_damping": 0.1,
+        "right": {
+            "open_hand_qpos": [
+                0.35,
+                0.4,
+                0.8,
+                0.5,
+                0.0,
+                0.4,
+                0.8,
+                0.5,
+                -0.35,
+                0.4,
+                0.8,
+                0.5,
+                0.6,
+                1.0,
+                0.8,
+                0.5
+            ],
+            "open_palm_fingertip_positions_H": [
+                [
+                    0.071337,
+                    -0.000000,
+                    0.090452
+                ],
+                [
+                    0.021784,
+                    -0.068006,
+                    0.109322
+                ],
+                [
+                    0.017249,
+                    -0.152722,
+                    0.068994
+                ],
+                [
+                    0.055016,
+                    0.060694,
+                    -0.015156
+                ]
+            ],
+            "open_palm_avg_fingertip_H": [
+                0.041346,
+                -0.040008,
+                0.063403
+            ],
+            "open_palm_avg_reach": 0.085616
+        },
+        "left": {
+            "open_hand_qpos": [
+                -0.47,
+                0.331,
+                0.348,
+                0.848,
+                0.035,
+                0.071,
+                0.328,
+                0.680,
+                0.445,
+                0.388,
+                0.463,
+                0.707,
+                0.85,
+                0.784,
+                0.433,
+                1.061
+            ],
+            "open_palm_fingertip_positions_H": [
+                [
+                    0.071337,
+                    0.000000,
+                    0.090452
+                ],
+                [
+                    0.014886,
+                    0.069841,
+                    0.109322
+                ],
+                [
+                    0.001916,
+                    0.153681,
+                    0.068994
+                ],
+                [
+                    0.092365,
+                    -0.011679,
+                    -0.034328
+                ]
+            ],
+            "open_palm_avg_fingertip_H": [
+                0.045126,
+                0.052961,
+                0.058610
+            ],
+            "open_palm_avg_reach": 0.090974
+        }
+    },
+    "sim": {
+        "dt": 0.003,
+        "control_hold": 16,
+        "viewer": {
+            "cam": {
+                "azimuth": 90.0,
+                "distance": 0.8,
+                "elevation": -45.0,
+                "lookat": [
+                    0.0,
+                    0.0,
+                    0.0
+                ]
+            }
+        },
+        "use_callback": false,
+        "breakpoint_on_failure": false
+    },
+    "grasp": {
+        "contact_model": "hard",
+        "num_friction_pyramid_sides": 8,
+        "mu": 0.3,
+        "gamma": 0.0,
+        "min_normal_force": 2.4,
+        "attitude_control_pd_gain": {
+            "k_p": 4.0,
+            "k_d": 4.0,
+            "a": [
+                5.0,
+                10.0,
+                15.0
+            ]
+        },
+        "joint_limit_margin": 0.1,
+        "joint_limit_distance_scale": 100.0,
+        "timeout_steps": 150
+    },
+    "hardware": {
+        "enabled": false,
+        "zmq_address": "tcp://localhost:5556",
+        "sync_simulation_with_hardware": false,
+        "hardware_timeout_ms": 1000,
+        "max_penetration_depth": 0.04,
+        "control_gains": {
+            "joint_kp": 2700.0,
+            "joint_kd": 100.0,
+            "positioning_joint_kp": 200.0,
+            "positioning_joint_kd": 20.0,
+            "fingertip_impedance_normal_kp": 500.0,
+            "fingertip_impedance_normal_kd": 6.0,
+            "fingertip_impedance_tangential_kp": 700.0,
+            "fingertip_impedance_tangential_kd": 8.0,
+            "wrench_to_penetration_scale": 0.003,
+            "null_space_kp": 2.0,
+            "null_space_kd": 0.1
+        },
+        "control_time_interval": 0.003,
+        "use_axis_dependent_impedance": true
+    },
+    "lift_drop_policy": {
+        "finger_object_distance_gain": {
+            "p": 40.0,
+            "d": 10.0,
+            "max_effort": 10.0
+        },
+        "finger_lift_from_object_distances": {
+            "INDEX": 0.01,
+            "MIDDLE": 0.01,
+            "RING": 0.01,
+            "THUMB": 0.01
+        },
+        "finger_lift_completion_ratio": 0.7,
+        "finger_pPF_attractor_gain": {
+            "p": 100.0,
+            "d": 40.0,
+            "max_effort": 10.0
+        },
+        "hand_joint_damping": 2.0,
+        "finger_contact_threshold": 0.002,
+        "success_condition": {
+            "p_PF_P_tracking_error": 0.01,
+            "joint_velocity_norm": 0.2
+        },
+        "min_lstar": 0.01,
+        "orientation_stabilization": {
+            "enabled": true,
+            "drift_threshold_deg": 0.5,
+            "base_weight": 25.0,
+            "traverse_weight": 25.0,
+            "drop_weight": 40.0,
+            "adjust_weight": 50.0,
+            "max_correction_effort": 1.5,
+            "max_correction_effort_adjust": 2.0
+        },
+        "table_avoidance_offset": 0.01
+    }
+}

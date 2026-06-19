@@ -1,0 +1,75 @@
+# Python
+*.pyc
+*.pyo
+*.pyd
+__pycache__/
+.Python
+build/
+dist/
+downloads/
+develop-eggs/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+*.egg
+*.egg-info/
+MANIFEST
+.installed.cfg
+
+# Tooling caches and reports
+.cache
+.coverage
+.coverage.*
+.hypothesis/
+.mypy_cache/
+.nox/
+.pytest_cache/
+.ruff_cache/
+.tox/
+coverage.xml
+htmlcov/
+nosetests.xml
+pip-log.txt
+pip-delete-this-directory.txt
+*.cover
+*.log
+*.mo
+*.prof
+*/*.prof
+
+# Editor / IDE
+.DS_Store
+._*
+.idea*
+.vscode/
+*.editorconfig
+*.spec
+*.manifest
+
+# Project-local agent config
+.claude/
+
+# Simulation outputs and intermediate artifacts
+cbf_plots/
+cbf_plots_ecbf/
+figures/
+grid_*/
+hardware_tracking_plots/
+MUJOCO_LOG.txt
+output/
+outputs/
+sim_results/
+sim_results_backup_*/
+
+# Large raw object scans (not needed for runtime; download separately)
+models/tml_objects/object_scans/
+
+# Generated binary artifacts
+*.npz
+*.pdf
+*.pkl
+*.png

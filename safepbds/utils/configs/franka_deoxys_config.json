@@ -1,0 +1,232 @@
+{
+  "quaternion_convention": {
+    "format": "[w, x, y, z]",
+    "description": "All quaternions in this config use [w, x, y, z] format (scalar-first convention)",
+    "notes": "SafePBDS internally uses [w,x,y,z]. MuJoCo uses [w,x,y,z]. PyBullet uses [x,y,z,w]. Deoxys uses [x,y,z,w]. Conversions are handled internally."
+  },
+  "robot_interface": {
+    "interface_cfg": "charmander.yml",
+    "controller_type": "OSC_POSE",
+    "use_visualizer": false,
+    "mock_mode": false
+  },
+  "world_frame": {
+    "description": "Transform from SafePBDS simulation world frame (object frame O) to Franka base frame (world frame W)",
+    "X_WO": {
+      "p_WO": [
+        0.5,
+        0.0,
+        0.05
+      ],
+      "q_WO": [
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "notes": "SafePBDS places object at origin [0,0,0] in simulation. In real world, object sits on table at approximately z=0.05 in Franka base frame, about 0.5m in front"
+    }
+  },
+  "transforms": {
+    "X_EH": {
+      "description": "Transform from Franka end-effector (E) to Allegro hand base (H)",
+      "p_EH": [
+        0.0,
+        -0.135,
+        0.0259
+      ],
+      "R_EH": [
+        [
+          0,
+          -1,
+          0
+        ],
+        [
+          0,
+          0,
+          -1
+        ],
+        [
+          1,
+          0,
+          0
+        ]
+      ],
+      "source": "Actual mounting rotation from Franka flange to Allegro hand",
+      "notes": "E frame is Franka end-effector (flange), H frame is Allegro hand_root (base/wrist) frame. This rotation maps: E_x -> -H_y, E_y -> -H_z, E_z -> H_x. The position offset p_EH = [0, -0.135, 0.0259] meters places the hand 135mm to the left and 25.9mm forward. X_HE (inverse transform) is computed automatically via matrix inversion."
+    },
+    "X_EG": {
+      "description": "Transform from Franka end-effector (E) to gripper site (G)",
+      "p_EG": [
+        0.0,
+        0.0,
+        0.097
+      ],
+      "R_EG": [
+        [
+          0.70710678,
+          0.70710678,
+          0.0
+        ],
+        [
+          -0.70710678,
+          0.70710678,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "source": "From MuJoCo model: grip_site is 97mm forward of end-effector",
+      "notes": "E frame is Franka end-effector, G frame is gripper site (grip_site) used for IK calculations in MuJoCo. The rotation is 45-degree around Z-axis. The position offset p_EG = [0, 0, 0.097] meters matches the grip_site position in the Deoxys MuJoCo model. X_GE (inverse transform) is computed automatically via matrix inversion."
+    }
+  },
+  "poses": {
+    "X_WE_home": {
+      "p_WE": [
+        0.5,
+        0.0,
+        0.3
+      ],
+      "q_WE": [
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "description": "Default home pose for the robot end-effector in world frame"
+    },
+    "p_W_bin": {
+      "position": [
+        0.6,
+        -0.3,
+        0.3
+      ],
+      "description": "Position of the bin for dropping objects in world frame"
+    },
+    "reset_joint_positions": {
+      "values": [
+        0.09162008114028396,
+        -0.19826458111314524,
+        -0.01990020486871322,
+        -2.4732269941140346,
+        -0.01307073642274261,
+        2.30396583422025,
+        0.8480939705504309
+      ],
+      "description": "Joint positions for robot reset/home configuration"
+    }
+  },
+  "motion_parameters": {
+    "grasp_approach_height": {
+      "value": 0.15,
+      "unit": "meters",
+      "description": "Height offset for approach motion before grasping"
+    },
+    "lift_height": {
+      "value": 0.2,
+      "unit": "meters",
+      "description": "Default height to lift object after grasping"
+    },
+    "drop_height": {
+      "value": 0.1,
+      "unit": "meters",
+      "description": "Height above bin to release object"
+    },
+    "motion_steps": {
+      "main_motion_steps": 80,
+      "settling_steps": 40,
+      "gripper_steps": 20,
+      "description": "Number of control steps for different motion phases"
+    }
+  },
+  "gripper_parameters": {
+    "default_grasp_force": {
+      "value": 40.0,
+      "unit": "Newtons",
+      "description": "Default gripping force when closing gripper"
+    },
+    "gripper_open_width": {
+      "value": 1.0,
+      "range": [
+        0.0,
+        1.0
+      ],
+      "description": "Gripper width when fully open (0=closed, 1=open)"
+    },
+    "gripper_close_action": {
+      "value": 1.0,
+      "description": "Action value for closing gripper in deoxys control"
+    }
+  },
+  "control_parameters": {
+    "position_gain": {
+      "value": 10.0,
+      "description": "Gain for position control in OSC mode"
+    },
+    "orientation_gain": {
+      "value": 1.0,
+      "description": "Gain for orientation control in OSC mode"
+    },
+    "position_clip_range": {
+      "min": -1.0,
+      "max": 1.0,
+      "description": "Clipping range for position actions"
+    },
+    "orientation_clip_range": {
+      "min": -0.5,
+      "max": 0.5,
+      "description": "Clipping range for orientation actions"
+    }
+  },
+  "timing": {
+    "grasp_settle_time": {
+      "value": 0.5,
+      "unit": "seconds",
+      "description": "Wait time after grasping to ensure stable grip"
+    },
+    "reset_timeout": {
+      "value": 7.0,
+      "unit": "seconds",
+      "description": "Timeout for robot reset operation"
+    },
+    "state_wait_interval": {
+      "value": 0.5,
+      "unit": "seconds",
+      "description": "Interval for waiting for robot state updates"
+    }
+  },
+  "workspace_limits": {
+    "x_range": {
+      "min": 0.3,
+      "max": 0.7,
+      "unit": "meters",
+      "description": "Reachable workspace in X direction"
+    },
+    "y_range": {
+      "min": -0.4,
+      "max": 0.4,
+      "unit": "meters",
+      "description": "Reachable workspace in Y direction"
+    },
+    "z_range": {
+      "min": 0.05,
+      "max": 0.6,
+      "unit": "meters",
+      "description": "Reachable workspace in Z direction"
+    }
+  },
+  "logging": {
+    "level": "INFO",
+    "options": [
+      "DEBUG",
+      "INFO",
+      "WARNING",
+      "ERROR",
+      "CRITICAL"
+    ],
+    "description": "Logging level for debug output"
+  }
+}

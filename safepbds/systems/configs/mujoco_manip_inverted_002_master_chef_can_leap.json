@@ -1,0 +1,14 @@
+{
+    "default_config": "mujoco_manip_leap_default.json",
+    "object": {
+        "body_name": "002_master_chef_can",
+        "pos": [0.0, 0.0, 0.0],
+        "quat": [1, 0, 0, 0]
+    },
+    "hand": {
+        "pos": [0.02, 0.04, 0.25],
+        "quat": [0, 1, 0, 0]
+    },
+    "sim": {
+    }
+}

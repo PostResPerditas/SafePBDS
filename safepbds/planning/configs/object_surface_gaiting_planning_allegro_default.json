@@ -1,0 +1,35 @@
+{
+    "max_num_steps": 400,
+    "min_aperture_angle": 0.52,
+    "max_aperture_angle": 1.57,
+    "num_aperture_angles": 6,
+    "tangent_moves": [
+        0.01,
+        0.02,
+        0.03,
+        0.04
+    ],
+    "finger_contact_loss_threshold": 0.003,
+    "max_finger_move_count_difference": 1,
+    "max_object_tilt_degrees": 10.0,
+    "exploration_sort_strategy": "max_yaw",
+    "force_closure_threshold": -0.005,
+    "use_spacing_aware_directions": false,
+    "use_spacing_scoring": false,
+    "additional_spacing_angles": [
+        -45,
+        45
+    ],
+    "enable_movement_validation": true,
+    "min_finger_movement_distance": 0.008,
+    "directional_validation_threshold": 0.4,
+    "distal_object_penetration_tolerance": 0.005,
+    "fingertip_center_padding": 0.01,
+    "finger_finger_minimum_distance": 0.04,
+    "finger_finger_distance_margin": 0.0015,
+    "distal_to_object_cbf_margin": -0.02,
+    "palm_to_object_cbf_margin": 0.005,
+    "proximal_to_object_cbf_margin": 0.00,
+    "medial_to_object_cbf_margin": -0.005,
+    "fingertip_to_object_cbf_margin": -0.003
+}

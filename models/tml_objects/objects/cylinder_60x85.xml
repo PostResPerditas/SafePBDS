@@ -1,0 +1,22 @@
+<!-- =================================================
+    Custom TML Object: cylinder_60x85
+    60mm diameter, 85mm height cylinder
+    (Matches master_chef_can dimensions: 60mm dia, ~84mm height)
+    Using cylinder primitives for both visual and collision
+====================================================== -->
+<mujoco model="cylinder_60x85">
+    <asset>
+        <texture name="cylinder_60x85_tex" type="2d" builtin="flat" rgb1="0.3 0.6 0.8" width="512" height="512"/>
+        <material name="cylinder_60x85_mat" texture="cylinder_60x85_tex" specular="0.3" shininess="0.5"/>
+    </asset>
+
+    <worldbody>
+        <body name="object">
+            <!-- Visual geometry: 60mm diameter (radius 0.03), 85mm height (half-height 0.0425), center at z=0.0425 -->
+            <geom name="cylinder_60x85" type="cylinder" size="0.03 0.0425" pos="0 0 0.0425" material="cylinder_60x85_mat" contype="0" conaffinity="0" mass="0"/>
+            <!-- Collision geometry: same dimensions, named for contact detection -->
+            <geom name="object-collision" type="cylinder" size="0.03 0.0425" pos="0 0 0.0425" mass="0.25" rgba="0.3 0.6 0.8 0" contype="1" conaffinity="1" group="3"/>
+            <freejoint/>
+        </body>
+    </worldbody>
+</mujoco>

@@ -1,0 +1,26 @@
+# Lower bounds below define the supported range. The paper figures were
+# produced and verified with this known-good set (Python 3.10):
+#   numpy==1.26.4  torch==2.11.0  mujoco==3.6.0  scipy==1.15.3
+#   cvxpy==1.7.5   gymnasium==1.2.3  matplotlib==3.10.8
+# Pin to these exact versions if a fresh resolve fails to reproduce.
+cvxpy>=1.5
+cvxpylayers
+dill
+gymnasium>=1.0
+matplotlib>=3.8
+mediapy
+mujoco>=3.2
+numba
+numpy>=1.26,<2
+opencv-python
+openpyxl
+osqp
+Pillow
+pytest
+PyYAML
+quantecon
+scipy>=1.15
+torch>=2.5
+torchdiffeq
+treelib
+trimesh

@@ -1,0 +1,12 @@
+{
+    "default_config": "mujoco_manip_allegro_default.json",
+    "object": {
+        "body_name": "005_tomato_soup_can",
+        "pos": [-0.04, 0.04, 0.14],
+        "quat": [1, 0, 0, 0]
+    },
+    "hand": {
+        "pos": [0, 0, 0],
+        "quat": [1, 0, 0, 0]
+    }
+}

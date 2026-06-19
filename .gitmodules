@@ -1,0 +1,3 @@
+[submodule "external/YCB_sim"]
+	path = external/YCB_sim
+	url = https://github.com/wualbert/YCB_sim.git
