@@ -272,15 +272,38 @@ class MujocoManip(BaseSystem):
                 new_mesh.scale = mesh.scale
 
         # Load object based on configuration
-        # Always add a ground plane for stability
-        # ground_geom = ycb_objects_spec.worldbody.add_geom()
-        # ground_geom.name = "ground"
-        # ground_geom.type = mj.mjtGeom.mjGEOM_PLANE
-        # ground_geom.size = [2, 2, 1]
-        # ground_geom.pos = [0, 0, 0]
-        # ground_geom.rgba = [0.2, 0.3, 0.4, 1.0]
-        # ground_geom.contype = 1
-        # ground_geom.conaffinity = 1
+        tabletop = self.config["sim"].get("tabletop", False)
+        if tabletop:
+            ycb_objects_spec.add_texture(
+                type=mj.mjtTexture.mjTEXTURE_SKYBOX,
+                builtin=mj.mjtBuiltin.mjBUILTIN_FLAT,
+                rgb1=[1.0, 1.0, 1.0],
+                rgb2=[1.0, 1.0, 1.0],
+                width=32,
+                height=32,
+            )
+            # The headlight fills shadows while the fixed light defines the shapes.
+            headlight = ycb_objects_spec.visual.headlight
+            headlight.ambient[:] = [0.30, 0.30, 0.30]
+            headlight.diffuse[:] = [0.25, 0.25, 0.25]
+            headlight.specular[:] = [0.05, 0.05, 0.05]
+            ycb_objects_spec.worldbody.add_light(
+                name="tabletop_key_light",
+                pos=[0.2, -0.65, 1.5],
+                dir=[0.3, 0.65, -1.3],
+                diffuse=[0.55, 0.55, 0.55],
+                specular=[0.12, 0.12, 0.12],
+                cutoff=65,
+                exponent=0,
+                castshadow=True,
+            )
+            ycb_objects_spec.worldbody.add_geom(
+                name="table",
+                type=mj.mjtGeom.mjGEOM_BOX,
+                pos=[0.50, 0, -0.025],
+                size=[0.28, 0.32, 0.025],
+                rgba=[0.55, 0.48, 0.38, 1],
+            )
 
         if "custom_mesh" in self.config["object"] and self.config["object"][
             "custom_mesh"
@@ -564,8 +587,10 @@ class MujocoManip(BaseSystem):
                 pair = ycb_objects_spec.add_pair()
                 pair.geomname1 = geom_name
                 pair.geomname2 = "object-collision"
-                pair.margin = margin
-                pair.gap = margin
+                # The tabletop demo queries proximity with mj_geomDistance.
+                # Only surface contact should produce physical forces.
+                pair.margin = 0.0 if tabletop else margin
+                pair.gap = pair.margin
                 pair.name = f"{name}-object-pair"
 
         # Note: fingertip-center geoms keep contype=0 from the XML, and collision pairs

@@ -204,7 +204,9 @@ def compute_ik_for_wrist_pose(X_WH, sim):
         return None
 
 
-def move_arm_to_wrist_pose_via_ik(sim, X_WH_target, precomputed_q_arm=None):
+def move_arm_to_wrist_pose_via_ik(
+    sim, X_WH_target, precomputed_q_arm=None, ik_solver=compute_ik_for_wrist_pose
+):
     """
     Move the arm to achieve target wrist pose by directly setting the IK solution.
 
@@ -222,7 +224,7 @@ def move_arm_to_wrist_pose_via_ik(sim, X_WH_target, precomputed_q_arm=None):
         if precomputed_q_arm is not None:
             q_arm_target = np.array(precomputed_q_arm)
         else:
-            q_arm_target = compute_ik_for_wrist_pose(X_WH_target, sim)
+            q_arm_target = ik_solver(X_WH_target, sim)
 
         if q_arm_target is None:
             print("Failed to compute IK for target wrist pose")
@@ -293,6 +295,7 @@ def resolve_penetration_by_wrist_adjustment(
     max_iterations: int = 10,
     step_size: float = 0.005,
     verbose: bool = True,
+    ik_solver=compute_ik_for_wrist_pose,
 ) -> tuple:
     """
     Resolve finger-object penetration or insufficient clearance by adjusting wrist position.
@@ -372,7 +375,9 @@ def resolve_penetration_by_wrist_adjustment(
         total_adjustment += adaptive_step
 
         # Apply new wrist pose via IK
-        ik_success = move_arm_to_wrist_pose_via_ik(sim, current_X_WH)
+        ik_success = move_arm_to_wrist_pose_via_ik(
+            sim, current_X_WH, ik_solver=ik_solver
+        )
         if not ik_success:
             if verbose:
                 print(f"  Iteration {iteration + 1}: IK failed, stopping")
@@ -584,6 +589,7 @@ def attempt_grasp_at_X_WH(
     skip_reset=False,
     disable_hardware_for_planning=True,
     precomputed_q_arm=None,
+    ik_solver=compute_ik_for_wrist_pose,
 ):
     """
     Attempt to grasp object with Franka-Allegro hand at specified wrist pose.
@@ -747,7 +753,7 @@ def attempt_grasp_at_X_WH(
         # This ensures the simulation starts from the correct pre-grasp configuration
         print("Initializing simulation arm to target wrist pose using IK...")
         ik_success = move_arm_to_wrist_pose_via_ik(
-            sim, X_WH, precomputed_q_arm=precomputed_q_arm
+            sim, X_WH, precomputed_q_arm=precomputed_q_arm, ik_solver=ik_solver
         )
 
         if not ik_success:
@@ -801,6 +807,7 @@ def attempt_grasp_at_X_WH(
                     env=env,
                     policy=policy,
                     min_finger_clearance=MIN_FINGER_CLEARANCE,
+                    ik_solver=ik_solver,
                     max_iterations=5,
                     step_size=0.005,
                     verbose=True,

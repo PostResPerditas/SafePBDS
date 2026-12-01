@@ -1,0 +1,77 @@
+WARNING Mon Nov 30 18:38:51 2026: Attach conflict when attaching 'panda_allegro_pbds', policy is 'warning'
+impratio: parent has 1 (default), child has 10, keeping parent value
+integrator: parent has 0 (default), child has 3, keeping parent value
+cone: parent has 0 (default), child has 1, keeping parent value
+
+WARNING Mon Nov 30 18:38:51 2026: Attaching a spec with an empty prefix may prevent the model from being saved correctly.
+
+WARNING Mon Nov 30 20:28:51 2026: Attach conflict when attaching 'panda_allegro_pbds', policy is 'warning'
+impratio: parent has 1 (default), child has 10, keeping parent value
+integrator: parent has 0 (default), child has 3, keeping parent value
+cone: parent has 0 (default), child has 1, keeping parent value
+
+WARNING Mon Nov 30 20:28:51 2026: Attaching a spec with an empty prefix may prevent the model from being saved correctly.
+
+WARNING Mon Nov 30 20:47:28 2026: Attach conflict when attaching 'panda_allegro_pbds', policy is 'warning'
+impratio: parent has 1 (default), child has 10, keeping parent value
+integrator: parent has 0 (default), child has 3, keeping parent value
+cone: parent has 0 (default), child has 1, keeping parent value
+
+WARNING Mon Nov 30 20:47:28 2026: Attaching a spec with an empty prefix may prevent the model from being saved correctly.
+
+WARNING Mon Nov 30 20:53:10 2026: Attach conflict when attaching 'panda_allegro_pbds', policy is 'warning'
+impratio: parent has 1 (default), child has 10, keeping parent value
+integrator: parent has 0 (default), child has 3, keeping parent value
+cone: parent has 0 (default), child has 1, keeping parent value
+
+WARNING Mon Nov 30 20:53:10 2026: Attaching a spec with an empty prefix may prevent the model from being saved correctly.
+
+WARNING Mon Nov 30 20:53:20 2026: Attach conflict when attaching 'panda_allegro_pbds', policy is 'warning'
+impratio: parent has 1 (default), child has 10, keeping parent value
+integrator: parent has 0 (default), child has 3, keeping parent value
+cone: parent has 0 (default), child has 1, keeping parent value
+
+WARNING Mon Nov 30 20:53:20 2026: Attaching a spec with an empty prefix may prevent the model from being saved correctly.
+
+WARNING Mon Nov 30 20:53:32 2026: Attach conflict when attaching 'panda_allegro_pbds', policy is 'warning'
+impratio: parent has 1 (default), child has 10, keeping parent value
+integrator: parent has 0 (default), child has 3, keeping parent value
+cone: parent has 0 (default), child has 1, keeping parent value
+
+WARNING Mon Nov 30 20:53:32 2026: Attaching a spec with an empty prefix may prevent the model from being saved correctly.
+
+WARNING Mon Nov 30 20:53:58 2026: Attach conflict when attaching 'panda_allegro_pbds', policy is 'warning'
+impratio: parent has 1 (default), child has 10, keeping parent value
+integrator: parent has 0 (default), child has 3, keeping parent value
+cone: parent has 0 (default), child has 1, keeping parent value
+
+WARNING Mon Nov 30 20:53:58 2026: Attaching a spec with an empty prefix may prevent the model from being saved correctly.
+
+WARNING Mon Nov 30 20:54:19 2026: Attach conflict when attaching 'panda_allegro_pbds', policy is 'warning'
+impratio: parent has 1 (default), child has 10, keeping parent value
+integrator: parent has 0 (default), child has 3, keeping parent value
+cone: parent has 0 (default), child has 1, keeping parent value
+
+WARNING Mon Nov 30 20:54:19 2026: Attaching a spec with an empty prefix may prevent the model from being saved correctly.
+
+WARNING Mon Nov 30 20:54:38 2026: Attach conflict when attaching 'panda_allegro_pbds', policy is 'warning'
+impratio: parent has 1 (default), child has 10, keeping parent value
+integrator: parent has 0 (default), child has 3, keeping parent value
+cone: parent has 0 (default), child has 1, keeping parent value
+
+WARNING Mon Nov 30 20:54:38 2026: Attaching a spec with an empty prefix may prevent the model from being saved correctly.
+
+WARNING Mon Nov 30 20:54:43 2026: Attach conflict when attaching 'panda_allegro_pbds', policy is 'warning'
+impratio: parent has 1 (default), child has 10, keeping parent value
+integrator: parent has 0 (default), child has 3, keeping parent value
+cone: parent has 0 (default), child has 1, keeping parent value
+
+WARNING Mon Nov 30 20:54:43 2026: Attaching a spec with an empty prefix may prevent the model from being saved correctly.
+
+WARNING Mon Nov 30 20:55:07 2026: Attach conflict when attaching 'panda_allegro_pbds', policy is 'warning'
+impratio: parent has 1 (default), child has 10, keeping parent value
+integrator: parent has 0 (default), child has 3, keeping parent value
+cone: parent has 0 (default), child has 1, keeping parent value
+
+WARNING Mon Nov 30 20:55:07 2026: Attaching a spec with an empty prefix may prevent the model from being saved correctly.
+

@@ -20,7 +20,6 @@ pytest
 PyYAML
 quantecon
 scipy>=1.15
-torch>=2.5
 torchdiffeq
 treelib
 trimesh
