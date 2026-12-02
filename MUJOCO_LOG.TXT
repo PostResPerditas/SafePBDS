@@ -75,3 +75,123 @@ cone: parent has 0 (default), child has 1, keeping parent value
 
 WARNING Mon Nov 30 20:55:07 2026: Attaching a spec with an empty prefix may prevent the model from being saved correctly.
 
+WARNING Tue Dec  1 15:13:06 2026: Attach conflict when attaching 'allegro_right', policy is 'warning'
+impratio: parent has 1 (default), child has 10, keeping parent value
+cone: parent has 0 (default), child has 1, keeping parent value
+
+WARNING Tue Dec  1 21:02:04 2026: Attach conflict when attaching 'allegro_right', policy is 'warning'
+impratio: parent has 1 (default), child has 10, keeping parent value
+cone: parent has 0 (default), child has 1, keeping parent value
+
+WARNING Tue Dec  1 21:02:08 2026: Attach conflict when attaching 'allegro_right', policy is 'warning'
+impratio: parent has 1 (default), child has 10, keeping parent value
+cone: parent has 0 (default), child has 1, keeping parent value
+
+WARNING Tue Dec  1 21:04:34 2026: Attach conflict when attaching 'allegro_right', policy is 'warning'
+impratio: parent has 1 (default), child has 10, keeping parent value
+cone: parent has 0 (default), child has 1, keeping parent value
+
+WARNING Tue Dec  1 21:04:40 2026: Attach conflict when attaching 'allegro_right', policy is 'warning'
+impratio: parent has 1 (default), child has 10, keeping parent value
+cone: parent has 0 (default), child has 1, keeping parent value
+
+WARNING Tue Dec  1 21:04:40 2026: Attach conflict when attaching 'allegro_right', policy is 'warning'
+impratio: parent has 1 (default), child has 10, keeping parent value
+cone: parent has 0 (default), child has 1, keeping parent value
+
+WARNING Tue Dec  1 21:04:40 2026: Attach conflict when attaching 'allegro_right', policy is 'warning'
+impratio: parent has 1 (default), child has 10, keeping parent value
+cone: parent has 0 (default), child has 1, keeping parent value
+
+WARNING Tue Dec  1 21:04:40 2026: Attach conflict when attaching 'allegro_right', policy is 'warning'
+impratio: parent has 1 (default), child has 10, keeping parent value
+cone: parent has 0 (default), child has 1, keeping parent value
+
+WARNING Tue Dec  1 21:04:40 2026: Attach conflict when attaching 'allegro_right', policy is 'warning'
+impratio: parent has 1 (default), child has 10, keeping parent value
+cone: parent has 0 (default), child has 1, keeping parent value
+
+WARNING Tue Dec  1 21:04:45 2026: Attach conflict when attaching 'allegro_right', policy is 'warning'
+impratio: parent has 1 (default), child has 10, keeping parent value
+cone: parent has 0 (default), child has 1, keeping parent value
+
+WARNING Tue Dec  1 21:05:40 2026: Attach conflict when attaching 'allegro_right', policy is 'warning'
+impratio: parent has 1 (default), child has 10, keeping parent value
+cone: parent has 0 (default), child has 1, keeping parent value
+
+WARNING Tue Dec  1 21:05:40 2026: Attach conflict when attaching 'allegro_right', policy is 'warning'
+impratio: parent has 1 (default), child has 10, keeping parent value
+cone: parent has 0 (default), child has 1, keeping parent value
+
+WARNING Tue Dec  1 21:05:40 2026: Attach conflict when attaching 'allegro_right', policy is 'warning'
+impratio: parent has 1 (default), child has 10, keeping parent value
+cone: parent has 0 (default), child has 1, keeping parent value
+
+WARNING Tue Dec  1 21:05:40 2026: Attach conflict when attaching 'allegro_right', policy is 'warning'
+impratio: parent has 1 (default), child has 10, keeping parent value
+cone: parent has 0 (default), child has 1, keeping parent value
+
+WARNING Tue Dec  1 21:05:40 2026: Attach conflict when attaching 'allegro_right', policy is 'warning'
+impratio: parent has 1 (default), child has 10, keeping parent value
+cone: parent has 0 (default), child has 1, keeping parent value
+
+WARNING Tue Dec  1 21:05:40 2026: Attach conflict when attaching 'allegro_right', policy is 'warning'
+impratio: parent has 1 (default), child has 10, keeping parent value
+cone: parent has 0 (default), child has 1, keeping parent value
+
+WARNING Tue Dec  1 21:05:40 2026: Attach conflict when attaching 'allegro_right', policy is 'warning'
+impratio: parent has 1 (default), child has 10, keeping parent value
+cone: parent has 0 (default), child has 1, keeping parent value
+
+WARNING Tue Dec  1 21:05:40 2026: Attach conflict when attaching 'allegro_right', policy is 'warning'
+impratio: parent has 1 (default), child has 10, keeping parent value
+cone: parent has 0 (default), child has 1, keeping parent value
+
+WARNING Tue Dec  1 21:05:40 2026: Attach conflict when attaching 'allegro_right', policy is 'warning'
+impratio: parent has 1 (default), child has 10, keeping parent value
+cone: parent has 0 (default), child has 1, keeping parent value
+
+WARNING Tue Dec  1 21:05:41 2026: Attach conflict when attaching 'allegro_right', policy is 'warning'
+impratio: parent has 1 (default), child has 10, keeping parent value
+cone: parent has 0 (default), child has 1, keeping parent value
+
+WARNING Tue Dec  1 21:08:21 2026: Attach conflict when attaching 'allegro_right', policy is 'warning'
+impratio: parent has 1 (default), child has 10, keeping parent value
+cone: parent has 0 (default), child has 1, keeping parent value
+
+WARNING Tue Dec  1 21:08:28 2026: Attach conflict when attaching 'allegro_right', policy is 'warning'
+impratio: parent has 1 (default), child has 10, keeping parent value
+cone: parent has 0 (default), child has 1, keeping parent value
+
+WARNING Tue Dec  1 21:08:28 2026: Attach conflict when attaching 'allegro_right', policy is 'warning'
+impratio: parent has 1 (default), child has 10, keeping parent value
+cone: parent has 0 (default), child has 1, keeping parent value
+
+WARNING Tue Dec  1 21:08:28 2026: Attach conflict when attaching 'allegro_right', policy is 'warning'
+impratio: parent has 1 (default), child has 10, keeping parent value
+cone: parent has 0 (default), child has 1, keeping parent value
+
+WARNING Tue Dec  1 21:08:28 2026: Attach conflict when attaching 'allegro_right', policy is 'warning'
+impratio: parent has 1 (default), child has 10, keeping parent value
+cone: parent has 0 (default), child has 1, keeping parent value
+
+WARNING Tue Dec  1 21:08:29 2026: Attach conflict when attaching 'allegro_right', policy is 'warning'
+impratio: parent has 1 (default), child has 10, keeping parent value
+cone: parent has 0 (default), child has 1, keeping parent value
+
+WARNING Tue Dec  1 21:08:30 2026: Attach conflict when attaching 'allegro_right', policy is 'warning'
+impratio: parent has 1 (default), child has 10, keeping parent value
+cone: parent has 0 (default), child has 1, keeping parent value
+
+WARNING Tue Dec  1 21:08:30 2026: Attach conflict when attaching 'allegro_right', policy is 'warning'
+impratio: parent has 1 (default), child has 10, keeping parent value
+cone: parent has 0 (default), child has 1, keeping parent value
+
+WARNING Tue Dec  1 21:08:31 2026: Attach conflict when attaching 'allegro_right', policy is 'warning'
+impratio: parent has 1 (default), child has 10, keeping parent value
+cone: parent has 0 (default), child has 1, keeping parent value
+
+WARNING Wed Dec  2 13:30:23 2026: Attach conflict when attaching 'allegro_right', policy is 'warning'
+impratio: parent has 1 (default), child has 10, keeping parent value
+cone: parent has 0 (default), child has 1, keeping parent value
+

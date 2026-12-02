@@ -146,6 +146,10 @@ counterclockwise` for CCW):
 python safepbds/scripts/run_dex_hand_grid.py \
     --hand right --object cylinder_60x85 \
     --direction clockwise --max_node_count 500
+    
+python safepbds/scripts/run_dex_hand_grid.py \
+    --hand right --object cylinder_60x85 \
+    --direction clockwise --max_node_count 500 --headless --num_workers 10
 ```
 
 This writes a `.pkl` snapshot under `sim_results/final_reorientation/`. The
@@ -155,6 +159,10 @@ tree figure (Fig. 9) is then produced by:
 python safepbds/scripts/plot_inhand_tree_figure.py \
     --pkl sim_results/final_reorientation/cylinder_60x85/clockwise/<run>.pkl \
     --out figures/fig_inhand_tree_cw.pdf
+    
+python safepbds/scripts/plot_inhand_tree_figure.py \
+    --pkl grid_plans/2026-12-01_21-08-23/cylinder_60x85_righthand_cw_grid_final-500-nodes_190deg_26394s.pkl \
+    --out figures/fig_inhand_tree_cw.pdf
 ```
 
 Re-running the saved plan on the simulator or hardware:
@@ -162,6 +170,9 @@ Re-running the saved plan on the simulator or hardware:
 ```bash
 python safepbds/scripts/playback_grid.py \
     --grid_path sim_results/final_reorientation/cylinder_60x85/clockwise/<run>.pkl
+    
+python safepbds/scripts/playback_grid.py \
+    --grid_path grid_plans/2026-12-01_21-08-23/cylinder_60x85_righthand_cw_grid_final-500-nodes_190deg_26394s.pkl
 ```
 
 Add `--hardware` to drive the Franka + Allegro stack; the safety variant uses
