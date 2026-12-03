@@ -5,6 +5,9 @@ from sphere import (
     curvature_acceleration
 )
 
+from sphere import chart_to_sphere
+
+from task_dynamics import euclidean_task_acceleration
 
 def solve_trivial_pbds(y, v, chart):
     """
@@ -72,25 +75,54 @@ def make_pbds_acceleration(chart):
 
     return acceleration_func
 
-def solve_single_task_pbds(y, v, chart, a_des):
-    """
-    Solve:
-        min_a 0.5 * ||J @ a + b - a_des||²
+def solve_single_task_pbds(
+    y, v, chart, a_des, W=None
+):
 
-    a_des: desired task-space coordinate acceleration
-           shape (3,)
-    """
+    J = jacobian_chart_to_sphere(
+        y, chart
+    )
 
-    a_des = np.asarray(a_des, dtype=float)
+    b = curvature_acceleration(
+        y, v, chart
+    )
 
-    J = jacobian_chart_to_sphere(y, chart)
+    if W is None:
+        W = np.eye(J.shape[0])
 
-    b = curvature_acceleration(y, v, chart)
+    M = J.T @ W @ J
 
-    M = J.T @ J
-
-    rhs = J.T @ (a_des - b)
+    rhs = J.T @ W @ (a_des - b)
 
     a = np.linalg.solve(M, rhs)
 
     return a
+
+def make_autonomous_pbds(chart, goal, kp=2.0, kd=2.0):
+
+    goal = np.asarray(goal, dtype=float)
+
+    def acceleration_func(t, y, v):
+
+        # 1. Task position and velocity.
+        x = chart_to_sphere(y, chart)
+
+        J = jacobian_chart_to_sphere(
+            y, chart
+        )
+
+        u = J @ v
+
+        # 2. Desired task acceleration.
+        a_des = euclidean_task_acceleration(
+            x, u, goal, kp, kd
+        )
+
+        # 3. Pullback optimization.
+        a = solve_single_task_pbds(
+            y, v, chart, a_des
+        )
+
+        return a
+
+    return acceleration_func
