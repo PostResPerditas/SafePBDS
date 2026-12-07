@@ -7,7 +7,11 @@ from sphere import (
 
 from sphere import chart_to_sphere
 
-from task_dynamics import euclidean_task_acceleration
+from task_dynamics import (
+    euclidean_task_acceleration,
+    behavior_metric,
+    task_acceleration
+)
 
 def solve_trivial_pbds(y, v, chart):
     """
@@ -98,29 +102,51 @@ def solve_single_task_pbds(
 
     return a
 
-def make_autonomous_pbds(chart, goal, kp=2.0, kd=2.0):
+def make_autonomous_pbds(
+    chart, goal,
+    kp=2.0, kd=2.0,
+    metric_mode="euclidean",
+    weight_mode="identity",
+    beta=0.5
+):
 
     goal = np.asarray(goal, dtype=float)
 
     def acceleration_func(t, y, v):
 
-        # 1. Task position and velocity.
+        # Task position.
         x = chart_to_sphere(y, chart)
 
+        # Task velocity.
         J = jacobian_chart_to_sphere(
             y, chart
         )
 
         u = J @ v
 
-        # 2. Desired task acceleration.
-        a_des = euclidean_task_acceleration(
-            x, u, goal, kp, kd
+        # Desired task acceleration.
+        a_des = task_acceleration(
+            x, u, goal, kp, kd,
+            metric_mode, beta
         )
 
-        # 3. Pullback optimization.
+        # Independent optimization weight.
+        if weight_mode == "identity":
+
+            W = np.eye(3)
+
+        elif weight_mode == "metric":
+
+            W = behavior_metric(
+                x, metric_mode, beta
+            )
+
+        else:
+            raise ValueError("Unknown weight mode")
+
+        # Pullback optimization.
         a = solve_single_task_pbds(
-            y, v, chart, a_des
+            y, v, chart, a_des, W
         )
 
         return a
