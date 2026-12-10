@@ -226,7 +226,7 @@ def plot_results(results):
 
     plt.tight_layout()
 
-    plt.savefig("scenario0_comparison.pdf",
+    plt.savefig("safepbds/learning/scenario0/figures/scenario0_comparison.pdf",
                 bbox_inches="tight")
 
     plt.show()
