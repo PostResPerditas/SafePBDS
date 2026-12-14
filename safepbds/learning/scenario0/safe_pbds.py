@@ -11,6 +11,13 @@ from ecbf import ecbf_constraint
 
 from bcbf import bcbf_constraint
 
+from safety_pullback import (
+    chart_safety_task,
+    distance_safety_task
+)
+
+from qp_backend import solve_osqp
+
 def project_weighted_halfspace(
     a0, M, p, rhs,
     tol=1e-10
@@ -191,29 +198,71 @@ def solve_safe_qp(M, r, A, b, tol=1e-9):
 
 def assemble_safety_constraints(
     y, v, chart, center, radius,
-    safety_modes=("ecbf",)
+    safety_modes=("ecbf",),
+    ecbf_gains=(1.0, 2.0),
+    safety_chart=None
 ):
 
     rows = []
     rhs = []
     diagnostics = {}
 
+    kappa1, kappa2 = ecbf_gains
+
     for mode in safety_modes:
 
-        if mode == "ecbf":
+        # Independent scalar distance task.
+        if mode in (
+            "distance_ecbf",
+            "distance_bcbf"
+        ):
+
+            task_mode = (
+                "ecbf"
+                if mode == "distance_ecbf"
+                else "bcbf"
+            )
+
+            A_i, b_i, data = (
+                distance_safety_task(
+                    y, v, chart,
+                    center, radius,
+                    mode=task_mode,
+                    kappa1=kappa1,
+                    kappa2=kappa2
+                )
+            )
+
+        # Independent safety chart.
+        elif safety_chart is not None:
+
+            A_i, b_i, data = chart_safety_task(
+                y, v, chart, safety_chart,
+                center, radius,
+                mode=mode,
+                kappa1=kappa1,
+                kappa2=kappa2
+            )
+
+        # Original direct ECBF.
+        elif mode == "ecbf":
 
             data = ecbf_constraint(
                 y, v, chart,
                 center, radius,
-                kappa1=1.0,
-                kappa2=2.0
+                kappa1=kappa1,
+                kappa2=kappa2
             )
 
-            rows.append(data["p"])
+            A_i = data["p"].reshape(1, -1)
 
-            rhs.append(data["rhs"])
+            b_i = np.array([data["rhs"]])
 
-        elif mode in ["bcbf_round", "bcbf_flat"]:
+        # Original direct BCBF.
+        elif mode in (
+            "bcbf_round",
+            "bcbf_flat"
+        ):
 
             metric_mode = (
                 "round"
@@ -224,15 +273,12 @@ def assemble_safety_constraints(
             data = bcbf_constraint(
                 y, v, chart,
                 center, radius,
-                mode=metric_mode,
-                epsilon=1.0,
-                delta=0.1,
-                alpha_gain=1.0
+                mode=metric_mode
             )
 
-            rows.append(data["p_B"])
+            A_i = data["p_B"].reshape(1, -1)
 
-            rhs.append(data["rhs"])
+            b_i = np.array([data["rhs"]])
 
         else:
 
@@ -240,15 +286,22 @@ def assemble_safety_constraints(
                 f"Unknown safety mode: {mode}"
             )
 
+        rows.append(A_i)
+        rhs.append(b_i)
+
         diagnostics[mode] = data
 
-    A = np.asarray(
-        rows, dtype=float
-    ).reshape(-1, len(y))
+    if not rows:
 
-    b = np.asarray(
-        rhs, dtype=float
-    )
+        A = np.empty((0, len(y)))
+
+        b = np.empty(0)
+
+    else:
+
+        A = np.vstack(rows)
+
+        b = np.concatenate(rhs)
 
     return A, b, diagnostics
 
@@ -256,7 +309,10 @@ def compute_safe_pbds_acceleration(
     y, v, chart,
     goal, center, radius,
     safety_modes=("ecbf",),
-    return_info=False
+    return_info=False,
+    ecbf_gains=(1.0, 2.0),
+    safety_chart=None,
+    backend="active_set"
 ):
 
     # 1. Construct behavior tasks.
@@ -277,14 +333,30 @@ def compute_safe_pbds_acceleration(
         assemble_safety_constraints(
             y, v, chart,
             center, radius,
-            safety_modes
+            safety_modes=safety_modes,
+            ecbf_gains=ecbf_gains,
+            safety_chart=safety_chart
         )
     )
 
     # 4. Solve joint constrained QP.
-    a, info = solve_safe_qp(
-        M, r, A, b
-    )
+    if backend == "active_set":
+
+        a, info = solve_safe_qp(
+            M, r, A, b
+        )
+
+    elif backend == "osqp":
+
+        a, info = solve_osqp(
+            M, r, A, b
+        )
+
+    else:
+
+        raise ValueError(
+            f"Unknown QP backend: {backend}"
+        )
 
     if not return_info:
         return a

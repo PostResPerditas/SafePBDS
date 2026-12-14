@@ -440,21 +440,21 @@ def test_coordinate_invariance():
 
 if __name__ == "__main__":
 
-    # test_weighted_projection()
+    test_weighted_projection()
 
-    # test_multiple_constraints()
+    test_multiple_constraints()
 
-    # test_infeasible_constraints()
+    test_infeasible_constraints()
 
-    # test_nominal_pbds_regression()
+    test_nominal_pbds_regression()
 
-    # test_initial_safe_pbds()
+    test_initial_safe_pbds()
 
-    # test_combined_safety()
+    test_combined_safety()
 
-    # test_against_scipy()
+    test_against_scipy()
 
-    # test_projection_on_real_state()
+    test_projection_on_real_state()
 
     test_coordinate_invariance()
 
