@@ -18,6 +18,7 @@ import os
 from typing import Optional, Tuple, Dict, List
 
 import mujoco as mj
+import mujoco.viewer
 import numpy as np
 import torch
 

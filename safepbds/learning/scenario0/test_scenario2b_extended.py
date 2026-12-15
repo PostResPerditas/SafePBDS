@@ -20,9 +20,27 @@ from ecbf import ecbf_constraint
 
 from bcbf import bcbf_constraint
 
+from safe_pbds import (
+    solve_safe_qp,
+    compute_safe_pbds_acceleration
+)
+
+from qp_backend import (
+    solve_osqp,
+    append_acceleration_bounds
+)
+
 from safety_pullback import (
     chart_safety_task,
     distance_safety_task
+)
+
+from main_scenario2b_extended import (
+    X_RECOVERY,
+    DX_RECOVERY,
+    simulate_extended,
+    recovery_statistics,
+    compare_chart_trajectories
 )
 
 def test_chart_transition():
@@ -245,8 +263,372 @@ def test_scalar_safety_task():
 
     print("Scalar safety task passed.")
 
+def test_osqp_backend():
+
+    rng = np.random.default_rng(42)
+
+    max_error = 0.0
+
+    for _ in range(50):
+
+        n = 2
+        m = 4
+
+        # Construct a positive definite objective.
+        B = rng.normal(size=(n, n))
+
+        M = B.T @ B + 0.5 * np.eye(n)
+
+        r = rng.normal(size=n)
+
+        A = rng.normal(size=(m, n))
+
+        # Construct a guaranteed feasible point.
+        a_feasible = rng.normal(size=n)
+
+        slack = rng.uniform(
+            0.0, 1.0, size=m
+        )
+
+        b = A @ a_feasible - slack
+
+        # Independent active-set solution.
+        a1, info1 = solve_safe_qp(
+            M, r, A, b
+        )
+
+        # General numerical QP solution.
+        a2, info2 = solve_osqp(
+            M, r, A, b
+        )
+
+        error = np.linalg.norm(a1 - a2)
+
+        max_error = max(max_error, error)
+
+        np.testing.assert_allclose(
+            a1, a2,
+            atol=1e-6, rtol=0
+        )
+
+        assert np.min(
+            info2["margin"]
+        ) >= -1e-7
+
+        assert (
+            info2["stationarity_error"] < 1e-6
+        )
+
+        assert (
+            info2["complementarity_error"] < 1e-6
+        )
+
+    print("Maximum OSQP error:", max_error)
+
+    print("OSQP backend tests passed.")
+
+def test_acceleration_bounds():
+
+    M = np.eye(2)
+
+    r = np.zeros(2)
+
+    A = np.array([
+        [1.0, 1.0]
+    ])
+
+    b = np.array([1.0])
+
+    # Case 1: Feasible acceleration bounds.
+    A1, b1 = append_acceleration_bounds(
+        A, b,
+        a_min=np.array([-1.0, -1.0]),
+        a_max=np.array([0.8, 0.4])
+    )
+
+    a, info = solve_osqp(
+        M, r, A1, b1
+    )
+
+    print("Bounded solution:", a)
+
+    np.testing.assert_allclose(
+        a, [0.6, 0.4],
+        atol=1e-6, rtol=0
+    )
+
+    # Case 2: Infeasible acceleration bounds.
+    A2, b2 = append_acceleration_bounds(
+        A, b,
+        a_min=np.array([-1.0, -1.0]),
+        a_max=np.array([0.4, 0.4])
+    )
+
+    try:
+
+        solve_osqp(M, r, A2, b2)
+
+    except RuntimeError as exc:
+
+        if "primal infeasible" not in str(exc).lower():
+            raise
+
+        print("Infeasibility detected:", exc)
+
+    else:
+
+        raise AssertionError(
+            "Expected an infeasible QP"
+        )
+
+def test_safe_policy_chart_transition():
+
+    from main_scenario2b import GOAL
+
+    y = np.array([0.4, -0.7])
+
+    v = np.array([0.3, 0.5])
+
+    y_new, v_new = convert_chart_state(
+        y, v, "north", "south"
+    )
+
+    J_T = transition_jacobian(y)
+
+    b_T = transition_drift(y, v)
+
+    for mode in ["ecbf", "bcbf_round"]:
+
+        a_north = compute_safe_pbds_acceleration(
+            y, v, "north",
+            GOAL, CENTER, RADIUS,
+            safety_modes=(mode,)
+        )
+
+        a_south = compute_safe_pbds_acceleration(
+            y_new, v_new, "south",
+            GOAL, CENTER, RADIUS,
+            safety_modes=(mode,)
+        )
+
+        a_expected = J_T @ a_north + b_T
+
+        error = np.linalg.norm(
+            a_south - a_expected
+        )
+
+        print(mode, "Policy chart error:", error)
+
+        np.testing.assert_allclose(
+            a_south, a_expected,
+            atol=1e-10, rtol=0
+        )
+
+def test_switching_trajectory():
+
+    for mode in ["ecbf", "bcbf_round"]:
+
+        fixed = simulate_extended(
+            chart_mode="north",
+            safety_modes=(mode,)
+        )
+
+        switching = simulate_extended(
+            chart_mode="switching",
+            safety_modes=(mode,)
+        )
+
+        comparison = compare_chart_trajectories(
+            fixed, switching
+        )
+
+        max_error = np.max(
+            comparison["position_error"]
+        )
+
+        print(mode, "Trajectory error:", max_error)
+
+        assert max_error < 1e-6
+
+        assert np.min(
+            switching["h0"]
+        ) >= -1e-7
+
+        assert len(
+            switching["switch_events"]
+        ) > 0
+
+        for event in switching["switch_events"]:
+
+            assert (
+                event["position_error"] < 1e-10
+            )
+
+            assert (
+                event["velocity_error"] < 1e-10
+            )
+
+        for h_B in (
+            switching["lifted_barriers"].values()
+        ):
+
+            assert np.min(h_B) >= -1e-7
+
+def test_safety_recovery():
+
+    configs = [
+        ("ecbf", (24.0, 11.0)),
+        ("bcbf_round", (1.0, 2.0))
+    ]
+
+    for mode, gains in configs:
+
+        data = simulate_extended(
+            x0=X_RECOVERY,
+            dx0=DX_RECOVERY,
+            chart_mode="north",
+            safety_modes=(mode,),
+            ecbf_gains=gains
+        )
+
+        np.testing.assert_allclose(
+            data["h0"][0],
+            -0.25,
+            atol=1e-10,
+            rtol=0
+        )
+
+        assert np.min(
+            data["margins"]
+        ) >= -1e-8
+
+        stats = recovery_statistics(
+            data["t"], data["h0"]
+        )
+
+        print(mode, stats)
+
+        assert stats["first_safe_time"] is not None
+
+        assert not stats["reentered_unsafe"]
+
+        assert data["h0"][-1] > 0.0
+
+        assert data["goal_distance"][-1] < 0.05
+
+        assert data["speed"][-1] < 0.05
+
+        if mode == "bcbf_round":
+
+            h_B = data["lifted_barriers"][mode]
+
+            assert h_B[0] < 0.0
+
+            stats_B = recovery_statistics(
+                data["t"], h_B
+            )
+
+            print("Lifted recovery:", stats_B)
+
+            assert (
+                stats_B["first_safe_time"]
+                is not None
+            )
+
+            assert not stats_B["reentered_unsafe"]
+
+            assert h_B[-1] > 0.0
+
+def test_safety_task_dimension():
+
+    # Original ECBF.
+    direct_ecbf = simulate_extended(
+        safety_modes=("ecbf",)
+    )
+
+    # Same ECBF, defined on scalar distance space.
+    scalar_ecbf = simulate_extended(
+        safety_modes=("distance_ecbf",)
+    )
+
+    comparison = compare_chart_trajectories(
+        direct_ecbf, scalar_ecbf
+    )
+
+    assert np.max(
+        comparison["position_error"]
+    ) < 1e-7
+
+    # Original two-dimensional BCBF.
+    round_bcbf = simulate_extended(
+        safety_modes=("bcbf_round",)
+    )
+
+    # New one-dimensional BCBF.
+    scalar_bcbf = simulate_extended(
+        safety_modes=("distance_bcbf",)
+    )
+
+    for name, data in [
+        ("Round BCBF", round_bcbf),
+        ("Scalar BCBF", scalar_bcbf)
+    ]:
+
+        print(f"\n===== {name} =====")
+
+        print(
+            "Minimum h0:",
+            np.min(data["h0"])
+        )
+
+        print(
+            "Stop time:",
+            data["t"][-1]
+        )
+
+        print(
+            "Final goal distance:",
+            data["goal_distance"][-1]
+        )
+
+        for h_B in (
+            data["lifted_barriers"].values()
+        ):
+
+            print(
+                "Minimum lifted barrier:",
+                np.min(h_B)
+            )
+
+            assert np.min(h_B) >= -1e-7
+
+        assert np.min(data["h0"]) >= -1e-7
+
+
 if __name__ == "__main__":
 
+    # Phase 1: Geometry.
     test_chart_transition()
+
     test_nonidentity_safety_pullback()
+
     test_scalar_safety_task()
+
+    # Phase 2: Numerical optimization.
+    test_osqp_backend()
+
+    test_acceleration_bounds()
+
+    # Phase 3: SafePBDS policy.
+    test_safe_policy_chart_transition()
+
+    # Phase 4: Continuous trajectories.
+    test_switching_trajectory()
+
+    test_safety_recovery()
+
+    # Phase 5: Independent extension.
+    test_safety_task_dimension()
+
+    print("\nAll extended SafePBDS tests passed.")
+    

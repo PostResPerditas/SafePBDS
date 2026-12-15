@@ -73,3 +73,5 @@ models/tml_objects/object_scans/
 *.pdf
 *.pkl
 *.png
+
+third_party/
