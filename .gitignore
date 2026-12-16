@@ -75,3 +75,4 @@ models/tml_objects/object_scans/
 *.png
 
 third_party/
+*.zip

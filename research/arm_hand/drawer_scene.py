@@ -283,9 +283,10 @@ def build_drawer_scene(
 
     else:
 
+        # Keep the outer fingertips inside the handle's two side supports.
         offsets = np.linspace(
-            -0.7 * half_length,
-             0.7 * half_length,
+            -0.5 * half_length,
+             0.5 * half_length,
             len(available_fingers)
         )
 
