@@ -1,76 +1,147 @@
+"""V2.3C2: local smooth fingertip/handle distance and physical contact observation."""
 import numpy as np
-import mujoco
+
+TIP_NAMES = dict(ff="robot-ff-fingertip-collision",
+                 mf="robot-mf-fingertip-collision",
+                 rf="robot-rf-fingertip-collision",
+                 th="robot-thumb-fingertip-collision")
+HANDLE_NAME = "research_handle_bar"
 
 
-def read_handle_contacts(env, fingers=("ff", "mf", "rf")):
+def contact_pairs(fingers):
+    return tuple((TIP_NAMES[f], HANDLE_NAME) for f in fingers)
 
-    model = env.model
-    data = env.data
 
-    handle_id = mujoco.mj_name2id(
-        model,
-        mujoco.mjtObj.mjOBJ_GEOM,
-        "research_handle_bar",
-    )
-
-    axis = np.asarray(env.drawer_axis(), dtype=float).reshape(3)
+def read_handle_contacts(env, fingers):
+    """Columns: capped signed distance [m], normal load [N], opening force [N]."""
+    import mujoco as mj
+    m, data = env.model, env.data
+    axis = np.asarray(env.handle_geometry()["opening_axis"], float)
     axis = axis / np.linalg.norm(axis)
-
-    result = {}
-
-    for finger in fingers:
-
-        tip_id = mujoco.mj_name2id(
-            model,
-            mujoco.mjtObj.mjOBJ_GEOM,
-            f"robot-{finger}-fingertip-collision",
-        )
-
-        if tip_id < 0 or handle_id < 0:
-            raise ValueError(f"Missing contact geometry: {finger}")
-
-        distance = mujoco.mj_geomDistance(
-            model, data,
-            tip_id, handle_id,
-            0.1, np.zeros(6),
-        )
-
-        normal_force = 0.0
-        force_on_handle = np.zeros(3)
-        n_contacts = 0
-
+    hid = mj.mj_name2id(m, mj.mjtObj.mjOBJ_GEOM, HANDLE_NAME)
+    out = []
+    for tip, _ in contact_pairs(fingers):
+        gid = mj.mj_name2id(m, mj.mjtObj.mjOBJ_GEOM, tip)
+        if min(hid, gid) < 0:
+            raise ValueError(f"Missing geometry: {tip} / {HANDLE_NAME}")
+        d = mj.mj_geomDistance(m, data, gid, hid, .1, np.zeros(6))
+        normal, opening = 0., 0.
         for k in range(data.ncon):
-
-            contact = data.contact[k]
-
-            if {int(contact.geom1), int(contact.geom2)} != {
-                tip_id, handle_id
-            }:
+            con = data.contact[k]
+            if {int(con.geom1), int(con.geom2)} != {gid, hid}:
                 continue
+            w = np.zeros(6)
+            mj.mj_contactForce(m, data, k, w)
+            f = np.asarray(con.frame).reshape(3, 3).T @ w[:3]
+            if int(con.geom1) == hid:
+                f = -f
+            normal += max(0., w[0])
+            opening += float(axis @ f)
+        out.append((float(d), normal, opening))
+    return np.asarray(out)
 
-            wrench = np.zeros(6)
 
-            mujoco.mj_contactForce(
-                model, data, k, wrench
-            )
+def radial_task(points, jac, center, bar_axis, opening_axis, radii):
+    """Smooth side-of-cylinder distance of material centerline points.
+    jac: (k,3,23), radii: handle radius + each fingertip capsule radius.
+    Returns d, partial Jacobian [J_q,J_theta], outward normals, axial coordinates.
+    """
+    t, e = np.asarray(bar_axis), np.asarray(opening_axis)
+    P = np.eye(3) - np.outer(t, t)
+    rel = points - center
+    radial = rel @ P
+    length = np.linalg.norm(radial, axis=1)
+    if np.any(length < 1e-8):
+        raise RuntimeError("Local cylinder distance undefined on bar axis")
+    n = radial / length[:, None]
+    Jq = np.einsum("ki,kij->kj", n, jac)
+    return length - radii, np.column_stack((Jq, -n @ e)), n, rel @ t
 
-            frame = np.asarray(contact.frame).reshape(3, 3)
 
-            force_world = frame.T @ wrench[:3]
+class HandleDistanceTask:
+    """Freeze each initial closest centerline material point, not a world contact target.
+    The exact capsule distance is separately monitored. Valid only on cylindrical side.
+    """
+    def __init__(self, env, q, fingers, dadr):
+        import mujoco as mj
+        self.env, self.mj = env, mj
+        self.m, self.data = env.model, env.kin_data
+        self.fingers, self.dadr = tuple(fingers), np.asarray(dadr)
+        g = env.handle_geometry()
+        self.c0 = np.asarray(g["center"], float).copy()
+        self.t = np.asarray(g["bar_axis"], float).copy()
+        self.t /= np.linalg.norm(self.t)
+        self.e = np.asarray(g["opening_axis"], float).copy()
+        self.e /= np.linalg.norm(self.e)
+        self.theta0 = float(env.drawer_state()[0])
+        self.half = float(g["half_length"])
+        if abs(self.t @ self.e) > .05:
+            raise ValueError("This baseline requires a transverse drawer bar")
+        self.hid = mj.mj_name2id(self.m, mj.mjtObj.mjOBJ_GEOM, HANDLE_NAME)
+        if self.hid < 0:
+            raise ValueError("Missing handle geometry")
+        self.gids, self.local, self.radii = [], [], []
+        self.update(q)
+        capsule_type = int(mj.mjtGeom.mjGEOM_CAPSULE)
+        sphere_type = int(mj.mjtGeom.mjGEOM_SPHERE)
+        for tip, _ in contact_pairs(fingers):
+            gid = mj.mj_name2id(self.m, mj.mjtObj.mjOBJ_GEOM, tip)
+            if gid < 0:
+                raise ValueError(f"Missing fingertip geometry: {tip}")
+            geom_type = int(self.m.geom_type[gid])
+            if geom_type not in (capsule_type, sphere_type):
+                raise ValueError(f"Expected capsule/sphere: {tip}")
+            r = float(self.m.geom_size[gid, 0])
+            seg = np.zeros(6)
+            d = mj.mj_geomDistance(self.m, self.data, gid, self.hid, .1, seg)
+            delta = seg[3:] - seg[:3]
+            length = np.linalg.norm(delta)
+            if not 0 < d < .1 or abs(length-d) > .0002:
+                raise RuntimeError(f"Cannot initialize positive witness for {tip}: {d:g}")
+            # First geom witness is on tip; subtract radius along tip->handle normal.
+            centerline = seg[:3] - r * delta / length
+            R = self.data.geom_xmat[gid].reshape(3, 3)
+            local = R.T @ (centerline - self.data.geom_xpos[gid])
+            half = float(self.m.geom_size[gid, 1]) if geom_type == capsule_type else 0.
+            projected = np.array([0., 0., np.clip(local[2], -half, half)])
+            if np.linalg.norm(local-projected) > .001:
+                raise RuntimeError(f"Unexpected capsule witness for {tip}: {local}")
+            self.gids.append(gid)
+            self.local.append(projected)
+            self.radii.append(float(g["radius"]) + r)
+        self.radii = np.asarray(self.radii)
+        d, _, _, _, _, _ = self.evaluate(q, self.theta0)
+        exact = self.exact_distances(q)
+        print("initial smooth / exact distance [mm]:", np.round(1000*d, 3),
+              np.round(1000*exact, 3))
+        if np.max(np.abs(d-exact)) > .002:
+            raise RuntimeError("Local distance differs from actual geometry by >2 mm")
 
-            if int(contact.geom1) == handle_id:
-                force_world = -force_world
+    def update(self, q):
+        self.env.update_kinematics(q)
+        self.mj.mj_fwdPosition(self.m, self.data)
 
-            force_on_handle += force_world
-            normal_force += max(0.0, wrench[0])
-            n_contacts += 1
+    def exact_distances(self, q):
+        self.update(q)
+        return np.array([self.mj.mj_geomDistance(
+            self.m, self.data, gid, self.hid, .1, np.zeros(6)) for gid in self.gids])
 
-        result[finger] = {
-            "distance": float(distance),
-            "n_contacts": n_contacts,
-            "normal_force": float(normal_force),
-            "force_on_handle": force_on_handle,
-            "opening_force": float(axis @ force_on_handle),
-        }
+    def evaluate(self, q, theta):
+        self.update(q)
+        points, jac = [], []
+        for gid, local in zip(self.gids, self.local):
+            R = self.data.geom_xmat[gid].reshape(3, 3)
+            p = self.data.geom_xpos[gid] + R @ local
+            J = np.zeros((3, self.m.nv))
+            self.mj.mj_jac(self.m, self.data, J, None, p,
+                           int(self.m.geom_bodyid[gid]))
+            points.append(p)
+            jac.append(J[:, self.dadr])
+        p, Jp = np.asarray(points), np.asarray(jac)
+        c = self.c0 + (theta-self.theta0)*self.e
+        d, J, n, axial = radial_task(p, Jp, c, self.t, self.e, self.radii)
+        return d, J, p, Jp, n, axial
 
-    return result
+    def check_region(self, n, axial):
+        if np.any(n @ self.e > -.3) or np.any(np.abs(axial) > self.half):
+            raise RuntimeError("Tip left the rear cylindrical interaction region")
